@@ -50,7 +50,30 @@ label{display:block;font-size:13px;color:#b9c7c1;margin:12px 0 6px}input{width:1
 </section>
 <section class="card hidden" id="adminPanel" style="margin-top:16px">
 <h2>لوحة الإدارة</h2><p class="hint">صلاحيات الإدارة تقرأ من قاعدة البيانات، ولا يمكن للمستخدم منح نفسه دور المدير من صفحة التسجيل.</p>
-<div id="adminContent" class="hint">جارٍ تحميل بيانات الإدارة…</div>
+<div class="layout" style="margin-top:14px">
+<div>
+<h3>نشر إشارة تداول</h3>
+<form id="signalForm">
+<label for="sigSymbol">الرمز</label><input id="sigSymbol" value="XAUUSD" required maxlength="20">
+<label for="sigTimeframe">الإطار الزمني</label><input id="sigTimeframe" placeholder="M30 / H1 / H4" required maxlength="10">
+<label for="sigDirection">الاتجاه</label><select id="sigDirection" style="width:100%;padding:11px;background:#081117;color:white;border:1px solid #30424b;border-radius:9px"><option value="BUY">شراء BUY</option><option value="SELL">بيع SELL</option></select>
+<label for="sigEntry">سعر الدخول</label><input id="sigEntry" type="number" step="0.00001" required>
+<label for="sigStop">وقف الخسارة (اختياري)</label><input id="sigStop" type="number" step="0.00001">
+<label for="sigTarget">الهدف</label><input id="sigTarget" type="number" step="0.00001" required>
+<label for="sigReason">سبب الإشارة</label><input id="sigReason" required maxlength="500">
+<button type="submit" style="width:100%;margin-top:12px">نشر الإشارة للمشتركين</button>
+</form>
+</div>
+<div>
+<h3>إدارة الاشتراكات</h3>
+<form id="subscriptionForm">
+<label for="memberSelect">العضو</label><select id="memberSelect" required style="width:100%;padding:11px;background:#081117;color:white;border:1px solid #30424b;border-radius:9px"></select>
+<label for="subMonths">مدة الاشتراك</label><select id="subMonths" style="width:100%;padding:11px;background:#081117;color:white;border:1px solid #30424b;border-radius:9px"><option value="1">شهر واحد</option><option value="3">3 أشهر</option><option value="6">6 أشهر</option><option value="12">12 شهراً</option></select>
+<button type="submit" style="width:100%;margin-top:12px">تفعيل اشتراك العضو</button>
+</form>
+<div id="adminContent" class="hint" style="margin-top:14px">جارٍ تحميل بيانات الإدارة…</div>
+</div>
+</div>
 </section>
 <div class="notice">الأمان: لا توجد مفاتيح سرية داخل الصفحة. مفتاح Supabase العام فقط مسموح للواجهة مع تفعيل RLS. مفتاح service_role ورموز Telegram والدفع يجب أن تبقى على الخادم. لا توجد أسعار مباشرة أو إشارات تداول حقيقية حتى الآن.</div>
 </main><footer>QORVEX © 2026 · Kamal programmer</footer>
