@@ -137,3 +137,61 @@ for delete to authenticated using (auth.uid() = user_id);
 
 -- No client insert/update policies for subscriptions, signals, or telegram verification.
 -- Trusted server functions using the service_role key must perform those operations.
+
+
+-- SECURITY HARDENING
+-- A SECURITY DEFINER helper avoids recursive RLS checks when policies need to
+-- verify whether the current authenticated user is an administrator.
+create or replace function public.is_qorvex_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.profiles p
+    where p.id = (select auth.uid())
+      and p.role = 'admin'
+  );
+$$;
+
+revoke all on function public.is_qorvex_admin() from public;
+grant execute on function public.is_qorvex_admin() to authenticated;
+
+-- Admins can inspect member profiles. Role changes are intentionally not
+-- permitted through the browser; bootstrap the first admin using SQL below.
+drop policy if exists "admin read all profiles" on public.profiles;
+create policy "admin read all profiles" on public.profiles
+for select to authenticated
+using (public.is_qorvex_admin());
+
+-- Admins may read and manage subscription records. Ordinary users remain read-only
+-- for their own records; never trust client-side subscription status.
+drop policy if exists "admin manage subscriptions" on public.subscriptions;
+create policy "admin manage subscriptions" on public.subscriptions
+for all to authenticated
+using (public.is_qorvex_admin())
+with check (public.is_qorvex_admin());
+
+-- Admin-only signal management; members only receive published signals under
+-- the existing paid-member policy above.
+drop policy if exists "admin manage signals" on public.signals;
+create policy "admin manage signals" on public.signals
+for all to authenticated
+using (public.is_qorvex_admin())
+with check (public.is_qorvex_admin());
+
+drop policy if exists "admin read telegram links" on public.telegram_links;
+create policy "admin read telegram links" on public.telegram_links
+for select to authenticated
+using (public.is_qorvex_admin());
+
+-- IMPORTANT: Run this manually in Supabase SQL Editor after the first signup.
+-- Replace the email with the owner's exact signup email. Never expose this
+-- operation as a public signup option.
+-- update public.profiles p
+-- set role = 'admin'
+-- from auth.users u
+-- where p.id = u.id and lower(u.email) = lower('OWNER_EMAIL_HERE');
