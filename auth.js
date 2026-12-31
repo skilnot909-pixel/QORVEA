@@ -25,7 +25,7 @@
     if (!client) return say("الاتصال بقاعدة البيانات غير جاهز.");
     const email = $("email").value.trim();
     if (!email) { say("اكتب بريدك الإلكتروني أولاً، ثم اضغط نسيت كلمة المرور."); $("email").focus(); return; }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return say("تحقق من صيغة البريد الإلكتروني.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("تحقق من صيغة البريد الإلكتروني.");
     const button = $("forgotPassword"); button.disabled = true;
     try {
       const {error} = await client.auth.resetPasswordForEmail(email, {redirectTo: window.location.origin + window.location.pathname});
