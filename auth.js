@@ -204,6 +204,15 @@
     auth: {persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}
   });
   $("setupNotice").textContent = "اتصال قاعدة البيانات مُعد. التسجيل يتطلب تأكيد البريد الإلكتروني إذا كان مفعّلاً في Supabase.";
+  // Show the password form immediately when a recovery link returns to this page.
+  // Supabase will then validate/exchange the recovery token and emit PASSWORD_RECOVERY.
+  const recoveryParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const hasRecoveryLink = recoveryParams.get("type") === "recovery" || recoveryParams.has("access_token") || new URLSearchParams(window.location.search).has("code");
+  if (hasRecoveryLink) {
+    showSignedOut();
+    setMode("newpassword");
+    say("تم فتح رابط الاستعادة. إذا كان الرابط صالحاً، اكتب كلمة المرور الجديدة.", true);
+  }
   client.auth.getSession().then(({data,error}) => {
     if (error) return say(error.message);
     if (data.session?.user) loadDashboard(data.session.user).catch(e => say(e.message));
