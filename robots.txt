@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://skilnot909-pixel.github.io/QORVEA/sitemap.xml
