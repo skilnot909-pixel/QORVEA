@@ -39,8 +39,8 @@ label{display:block;font-size:13px;color:#b9c7c1;margin:12px 0 6px}input{width:1
 </section>
 <section class="card">
 <h2>حالة المنصة</h2>
-<div class="stats"><div class="stat"><span class="muted">السوق</span><b>XAUUSD</b></div><div class="stat"><span class="muted">الاشتراك</span><b id="subStatus">غير مسجل</b></div><div class="stat"><span class="muted">النظام</span><b class="ok">تأسيسي</b></div></div>
-<div class="notice" id="setupNotice">تم ربط قاعدة البيانات. يمكنك تسجيل الدخول وإنشاء الحسابات؛ قد يحتاج إرسال البريد إلى إعداد SMTP مخصص.</div>
+<div class="stats"><div class="stat"><span class="muted">السوق</span><b>XAUUSD</b></div><div class="stat"><span class="muted">الاشتراك</span><b id="subStatus">غير مسجل</b></div><div class="stat"><span class="muted">محرك التحليل</span><b class="ok" id="engineStatus">محمل · 0.1.0</b></div></div>
+<div class="notice" id="setupNotice">تم ربط قاعدة البيانات. محرك التحليل الأساسي جاهز لاستقبال بيانات الشموع المغلقة، لكن لم يتم ربط مصدر أسعار مباشر بعد.</div>
 </section>
 </div>
 <section class="card hidden" id="memberPanel" style="margin-top:16px">
@@ -77,5 +77,6 @@ label{display:block;font-size:13px;color:#b9c7c1;margin:12px 0 6px}input{width:1
 </section>
 <div class="notice">الأمان: لا توجد مفاتيح سرية داخل الصفحة. مفتاح Supabase العام فقط مسموح للواجهة مع تفعيل RLS. مفتاح service_role ورموز Telegram والدفع يجب أن تبقى على الخادم. لا توجد أسعار مباشرة أو إشارات تداول حقيقية حتى الآن.</div>
 </main><footer>QORVEX © 2026 · Kamal programmer</footer>
+<script src="./engine.js?v=20261231"></script>
 <script src="./auth.js?v=20261231"></script>
 </body></html>
