@@ -21,7 +21,19 @@
   };
   $("showLogin").addEventListener("click", () => setMode("login"));
   $("showSignup").addEventListener("click", () => setMode("signup"));
-  $("forgotPassword").addEventListener("click", () => setMode("recovery"));
+  $("forgotPassword").addEventListener("click", async () => {
+    if (!client) return say("الاتصال بقاعدة البيانات غير جاهز.");
+    const email = $("email").value.trim();
+    if (!email) { say("اكتب بريدك الإلكتروني أولاً، ثم اضغط نسيت كلمة المرور."); $("email").focus(); return; }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return say("تحقق من صيغة البريد الإلكتروني.");
+    const button = $("forgotPassword"); button.disabled = true;
+    try {
+      const {error} = await client.auth.resetPasswordForEmail(email, {redirectTo: window.location.origin + window.location.pathname});
+      if (error) throw error;
+      say("إذا كان البريد مسجلاً، أرسلنا رابط الاستعادة. افحص الوارد وSpam.", true);
+    } catch (error) { say(error.message || "تعذر إرسال رابط الاستعادة."); }
+    finally { button.disabled = false; }
+  });
 
   const showSignedOut = () => {
     $("authCard").classList.remove("hidden");
@@ -67,7 +79,7 @@
     }
     if (profile?.role === "admin") {
       $("adminPanel").classList.remove("hidden");
-      await loadAdmin();
+      await loadAdmin(user);
     } else $("adminPanel").classList.add("hidden");
   };
   const loadAdmin = async () => {
@@ -77,11 +89,67 @@
       client.from("profiles").select("id,display_name,role,created_at").order("created_at",{ascending:false}).limit(100),
       client.from("subscriptions").select("user_id,status,plan_code,ends_at").order("created_at",{ascending:false}).limit(100)
     ]);
-    if (profiles.error || subscriptions.error) {
-      box.textContent = "تعذر تحميل بيانات الإدارة. تحقق من سياسات RLS وصلاحية المدير.";
-      return;
+    if (profiles.error || subscriptions.error) throw (profiles.error || subscriptions.error);
+    const members = profiles.data || [];
+    const select = $("memberSelect"); select.replaceChildren();
+    for (const member of members) {
+      const option = document.createElement("option"); option.value = member.id;
+      option.textContent = (member.display_name || "عضو") + " · " + member.id.slice(0,8);
+      select.append(option);
     }
-    box.textContent = "عدد الحسابات المعروضة: " + (profiles.data?.length || 0) + " · سجلات الاشتراك: " + (subscriptions.data?.length || 0) + ". إدارة حالة الاشتراك تتم من لوحة Supabase الآمنة حالياً، وليست من المتصفح.";
+    box.textContent = "عدد الحسابات: " + members.length + " · سجلات الاشتراك: " + (subscriptions.data?.length || 0);
+    const list = document.createElement("div");
+    for (const member of members) {
+      const line = document.createElement("p"); line.className = "hint";
+      const current = (subscriptions.data || []).find(s => s.user_id === member.id && s.status === "active" && (!s.ends_at || new Date(s.ends_at) > new Date()));
+      line.textContent = (member.display_name || "عضو") + " — " + (current ? "اشتراك نشط" : "غير مشترك") + (member.role === "admin" ? " · مدير" : "");
+      list.append(line);
+    }
+    box.append(list);
+  };
+  $("signalForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!client) return;
+    const button = $("signalForm").querySelector("button[type=submit]"); button.disabled = true;
+    try {
+      const {data:{user},error:userError} = await client.auth.getUser(); if (userError) throw userError;
+      const payload = {
+        symbol: $("sigSymbol").value.trim().toUpperCase(),
+        timeframe: $("sigTimeframe").value.trim().toUpperCase(),
+        direction: $("sigDirection").value,
+        entry_price: Number($("sigEntry").value),
+        stop_loss: $("sigStop").value ? Number($("sigStop").value) : null,
+        take_profit: Number($("sigTarget").value),
+        rationale: $("sigReason").value.trim(),
+        status: "published", published_at: new Date().toISOString(), created_by: user.id
+      };
+      if (![payload.entry_price,payload.take_profit].every(Number.isFinite) || (payload.stop_loss !== null && !Number.isFinite(payload.stop_loss))) throw new Error("تحقق من الأسعار المدخلة.");
+      const {error} = await client.from("signals").insert(payload); if (error) throw error;
+      $("signalForm").reset(); $("sigSymbol").value = "XAUUSD";
+      boxMessage("تم نشر الإشارة للمشتركين.", true);
+    } catch (error) { boxMessage(error.message || "تعذر نشر الإشارة."); }
+    finally { button.disabled = false; }
+  });
+  $("subscriptionForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!client) return;
+    const button = $("subscriptionForm").querySelector("button[type=submit]"); button.disabled = true;
+    try {
+      const months = Number($("subMonths").value);
+      const start = new Date(); const end = new Date(start); end.setMonth(end.getMonth()+months);
+      const {error} = await client.from("subscriptions").insert({
+        user_id: $("memberSelect").value, plan_code: "monthly", status: "active",
+        starts_at: start.toISOString(), ends_at: end.toISOString(), provider: "manual_admin"
+      });
+      if (error) throw error;
+      await loadAdmin();
+      boxMessage("تم تفعيل الاشتراك.", true);
+    } catch (error) { boxMessage(error.message || "تعذر تفعيل الاشتراك."); }
+    finally { button.disabled = false; }
+  });
+  const boxMessage = (message, good = false) => {
+    const box = $("adminContent"); const note = document.createElement("p");
+    note.className = good ? "ok" : "bad"; note.textContent = message; box.prepend(note);
   };
   $("authForm").addEventListener("submit", async (event) => {
     event.preventDefault();
