@@ -7,7 +7,7 @@ QORVEX is being built as a subscription-based trading analysis platform, startin
 - `index.html`: initial Arabic RTL landing/dashboard shell.
 - `supabase/schema.sql`: initial database schema for profiles, subscriptions, signals, and Telegram account links, with Row Level Security (RLS).
 
-This is a foundation, not a live trading service. There is no live market feed, verified signal engine, payment processor, Telegram delivery service, or deployed backend yet.
+This is an early functional MVP: Supabase Auth and database are connected, the owner account has admin access, and the browser dashboard supports manual signal publishing and manual subscription activation. It is not yet a fully automated trading service: there is no live market feed, verified signal engine, payment processor, or Telegram delivery service.
 
 ## Planned build sequence
 
@@ -42,3 +42,12 @@ Project credit: **Kamal programmer**
 
 ## Required before real account activation
 GitHub Pages is static hosting. Real authentication requires a Supabase project URL and public anon/publishable key configured in the browser, plus the SQL schema applied to that project. The public key is designed for browser use only when RLS is correctly configured; the service-role key must remain server-side.
+
+
+## Current functional MVP (2026-12-31)
+- Supabase project connected; public publishable key is used in the browser, never the service-role key.
+- Owner account is bootstrapped as admin in the database.
+- Admin dashboard supports publishing manual XAUUSD signals and manually activating member subscriptions.
+- Password recovery now requests a reset email directly from the login screen after the user enters their email.
+- Email delivery to all users still requires custom SMTP in Supabase Auth; the built-in sender is restricted to organization team addresses and low hourly limits.
+- Before public launch: configure SMTP and Auth redirect allow-list, enable leaked-password protection, add verified Telegram delivery and a payment provider, and build/backtest the real signal engine.
