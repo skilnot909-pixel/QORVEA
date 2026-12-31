@@ -9,14 +9,19 @@
   const setMode = (next) => {
     mode = next;
     $("nameWrap").classList.toggle("hidden", mode !== "signup");
-    $("submitAuth").textContent = mode === "signup" ? "إنشاء الحساب" : "تسجيل الدخول";
-    $("showLogin").classList.toggle("secondary", mode !== "login");
-    $("showSignup").classList.toggle("secondary", mode !== "signup");
-    $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+    $("passwordWrap").classList.toggle("hidden", mode === "recovery");
+    $("password").required = mode !== "recovery";
+    $("forgotPassword").classList.toggle("hidden", mode !== "login");
+    $("showLogin").classList.toggle("hidden", mode === "recovery" || mode === "newpassword");
+    $("showSignup").classList.toggle("hidden", mode === "recovery" || mode === "newpassword");
+    $("submitAuth").textContent = mode === "signup" ? "إنشاء الحساب" : mode === "recovery" ? "إرسال رابط الاستعادة" : mode === "newpassword" ? "حفظ كلمة المرور الجديدة" : "تسجيل الدخول";
+    $("password").autocomplete = mode === "signup" || mode === "newpassword" ? "new-password" : "current-password";
+    $("password").placeholder = mode === "newpassword" ? "كلمة المرور الجديدة (8 أحرف على الأقل)" : "";
     say("");
   };
   $("showLogin").addEventListener("click", () => setMode("login"));
   $("showSignup").addEventListener("click", () => setMode("signup"));
+  $("forgotPassword").addEventListener("click", () => setMode("recovery"));
 
   const showSignedOut = () => {
     $("authCard").classList.remove("hidden");
@@ -85,6 +90,19 @@
     const password = $("password").value;
     $("submitAuth").disabled = true;
     try {
+      if (mode === "recovery") {
+        const {error} = await client.auth.resetPasswordForEmail(email, {redirectTo: window.location.origin + window.location.pathname});
+        if (error) throw error;
+        say("إذا كان البريد مسجلاً، سيصلك رابط استعادة كلمة المرور. افحص الوارد والرسائل غير المرغوبة.", true);
+        return;
+      }
+      if (mode === "newpassword") {
+        const {error} = await client.auth.updateUser({password});
+        if (error) throw error;
+        say("تم تحديث كلمة المرور. يمكنك الآن تسجيل الدخول بها.", true);
+        setMode("login");
+        return;
+      }
       if (mode === "signup") {
         const display_name = $("displayName").value.trim();
         if (display_name.length < 2) throw new Error("اكتب اسماً من حرفين على الأقل.");
@@ -124,7 +142,12 @@
     if (data.session?.user) loadDashboard(data.session.user).catch(e => say(e.message));
   });
   client.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT" || !session) showSignedOut();
+    if (event === "PASSWORD_RECOVERY") {
+      showSignedOut();
+      setMode("newpassword");
+      say("اكتب كلمة المرور الجديدة ثم اضغط حفظ.", true);
+    }
+    else if (event === "SIGNED_OUT" || !session) showSignedOut();
     else if (event === "SIGNED_IN") loadDashboard(session.user).catch(e => say(e.message));
   });
 })();
