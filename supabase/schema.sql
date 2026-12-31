@@ -68,6 +68,8 @@ end;
 $$;
 
 drop trigger if exists on_auth_user_created on auth.users;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+
 create trigger on_auth_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_user();
@@ -142,51 +144,55 @@ for delete to authenticated using (auth.uid() = user_id);
 -- SECURITY HARDENING
 -- A SECURITY DEFINER helper avoids recursive RLS checks when policies need to
 -- verify whether the current authenticated user is an administrator.
-create or replace function public.is_qorvex_admin()
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.is_qorvex_admin()
 returns boolean
 language sql
 stable
 security definer
 set search_path = ''
-as $$
+as $
   select exists (
     select 1
     from public.profiles p
     where p.id = (select auth.uid())
       and p.role = 'admin'
   );
-$$;
+$;
 
-revoke all on function public.is_qorvex_admin() from public;
-grant execute on function public.is_qorvex_admin() to authenticated;
+revoke all on function private.is_qorvex_admin() from public, anon;
+grant execute on function private.is_qorvex_admin() to authenticated;
 
 -- Admins can inspect member profiles. Role changes are intentionally not
 -- permitted through the browser; bootstrap the first admin using SQL below.
 drop policy if exists "admin read all profiles" on public.profiles;
 create policy "admin read all profiles" on public.profiles
 for select to authenticated
-using (public.is_qorvex_admin());
+using (private.is_qorvex_admin());
 
 -- Admins may read and manage subscription records. Ordinary users remain read-only
 -- for their own records; never trust client-side subscription status.
 drop policy if exists "admin manage subscriptions" on public.subscriptions;
 create policy "admin manage subscriptions" on public.subscriptions
 for all to authenticated
-using (public.is_qorvex_admin())
-with check (public.is_qorvex_admin());
+using (private.is_qorvex_admin())
+with check (private.is_qorvex_admin());
 
 -- Admin-only signal management; members only receive published signals under
 -- the existing paid-member policy above.
 drop policy if exists "admin manage signals" on public.signals;
 create policy "admin manage signals" on public.signals
 for all to authenticated
-using (public.is_qorvex_admin())
-with check (public.is_qorvex_admin());
+using (private.is_qorvex_admin())
+with check (private.is_qorvex_admin());
 
 drop policy if exists "admin read telegram links" on public.telegram_links;
 create policy "admin read telegram links" on public.telegram_links
 for select to authenticated
-using (public.is_qorvex_admin());
+using (private.is_qorvex_admin());
 
 -- IMPORTANT: Run this manually in Supabase SQL Editor after the first signup.
 -- Replace the email with the owner's exact signup email. Never expose this
