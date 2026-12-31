@@ -31,3 +31,14 @@ This is a foundation, not a live trading service. There is no live market feed, 
 Product: **QORVEX**  
 Repository: `skilnot909-pixel/QORVEA`  
 Project credit: **Kamal programmer**
+
+
+## Security hardening added
+- Row Level Security remains enabled on every application table.
+- Members can read only their own profile/subscription; paid members can read published signals only while their subscription is valid.
+- Admin-only database policies now cover member profiles, subscription records, signals, and Telegram-link visibility.
+- Admin status must be granted manually in the Supabase SQL Editor after the owner's first signup. It is not selectable during registration.
+- Do not put the Supabase service-role key, Telegram bot token, payment secrets, or database password in GitHub or browser code.
+
+## Required before real account activation
+GitHub Pages is static hosting. Real authentication requires a Supabase project URL and public anon/publishable key configured in the browser, plus the SQL schema applied to that project. The public key is designed for browser use only when RLS is correctly configured; the service-role key must remain server-side.
