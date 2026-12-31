@@ -124,7 +124,7 @@
         status: "published", published_at: new Date().toISOString(), created_by: user.id
       };
       if (![payload.entry_price,payload.take_profit].every(Number.isFinite) || (payload.stop_loss !== null && !Number.isFinite(payload.stop_loss))) throw new Error("تحقق من الأسعار المدخلة.");
-      const {error} = await client.from("signals").insert(payload); if (error) throw error;
+      const {error} = await client.functions.invoke("qorvex-admin", {body: {action: "create_signal", ...payload}}); if (error) throw error;
       $("signalForm").reset(); $("sigSymbol").value = "XAUUSD";
       boxMessage("تم نشر الإشارة للمشتركين.", true);
     } catch (error) { boxMessage(error.message || "تعذر نشر الإشارة."); }
@@ -137,9 +137,8 @@
     try {
       const months = Number($("subMonths").value);
       const start = new Date(); const end = new Date(start); end.setMonth(end.getMonth()+months);
-      const {error} = await client.from("subscriptions").insert({
-        user_id: $("memberSelect").value, plan_code: "monthly", status: "active",
-        starts_at: start.toISOString(), ends_at: end.toISOString(), provider: "manual_admin"
+      const {error} = await client.functions.invoke("qorvex-admin", {
+        body: {action: "activate_subscription", user_id: $("memberSelect").value, months}
       });
       if (error) throw error;
       await loadAdmin();
