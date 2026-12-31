@@ -17,7 +17,7 @@ label{display:block;font-size:13px;color:#b9c7c1;margin:12px 0 6px}input{width:1
 @media(max-width:700px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr}header{padding:14px 17px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./config.js"></script>
+<script src="./config.js?v=20261231"></script>
 </head>
 <body>
 <header><div class="brand">QORVEX<b>.</b></div><div class="muted" id="topStatus">بوابة الأعضاء</div></header>
@@ -40,7 +40,7 @@ label{display:block;font-size:13px;color:#b9c7c1;margin:12px 0 6px}input{width:1
 <section class="card">
 <h2>حالة المنصة</h2>
 <div class="stats"><div class="stat"><span class="muted">السوق</span><b>XAUUSD</b></div><div class="stat"><span class="muted">الاشتراك</span><b id="subStatus">غير مسجل</b></div><div class="stat"><span class="muted">النظام</span><b class="ok">تأسيسي</b></div></div>
-<div class="notice" id="setupNotice">يتم تجهيز الاتصال الآمن بقاعدة البيانات. لن يتم تفعيل الحسابات حتى إعداد مفاتيح Supabase وتطبيق مخطط قاعدة البيانات.</div>
+<div class="notice" id="setupNotice">تم ربط قاعدة البيانات. يمكنك تسجيل الدخول وإنشاء الحسابات؛ قد يحتاج إرسال البريد إلى إعداد SMTP مخصص.</div>
 </section>
 </div>
 <section class="card hidden" id="memberPanel" style="margin-top:16px">
@@ -77,5 +77,5 @@ label{display:block;font-size:13px;color:#b9c7c1;margin:12px 0 6px}input{width:1
 </section>
 <div class="notice">الأمان: لا توجد مفاتيح سرية داخل الصفحة. مفتاح Supabase العام فقط مسموح للواجهة مع تفعيل RLS. مفتاح service_role ورموز Telegram والدفع يجب أن تبقى على الخادم. لا توجد أسعار مباشرة أو إشارات تداول حقيقية حتى الآن.</div>
 </main><footer>QORVEX © 2026 · Kamal programmer</footer>
-<script src="./auth.js"></script>
+<script src="./auth.js?v=20261231"></script>
 </body></html>
