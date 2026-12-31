@@ -4,50 +4,42 @@ QORVEX is being built as a subscription-based trading analysis platform, startin
 
 ## Current repository status
 
-- `index.html`: initial Arabic RTL landing/dashboard shell.
-- `supabase/schema.sql`: initial database schema for profiles, subscriptions, signals, and Telegram account links, with Row Level Security (RLS).
+- `index.html`: Arabic RTL member login/dashboard shell.
+- `engine.js`: initial deterministic XAUUSD analysis core. It evaluates closed H4 and M30 candles, H4 EMA trend, M30 ATR and swing pivots, reversal candles, strong/false breakouts, optional manual key levels, and candidate entry/stop/target calculations.
+- `supabase/schema.sql`: database schema for profiles, subscriptions, signals, and Telegram account links.
 
-This is an early functional MVP: Supabase Auth and database are connected, the owner account has admin access, and the browser dashboard supports manual signal publishing and manual subscription activation. It is not yet a fully automated trading service: there is no live market feed, verified signal engine, payment processor, or Telegram delivery service.
+## Important engine limitations
 
-## Planned build sequence
+- The engine does not fetch market prices. A trusted live or historical OHLC data adapter still needs to be connected.
+- It requires at least 60 valid, CLOSED candles for both H4 and M30.
+- It returns `NO_TRADE` when confirmation rules do not align. It must not be forced to publish a signal.
+- Elliott-wave labeling is not automated. Manual key levels can be passed in; a separate wave-context module and clear validation rules are still required.
+- The engine output is a candidate for research/backtesting, not a verified trading signal. No performance or profit is guaranteed.
 
-1. Connect a Supabase project and apply `supabase/schema.sql`.
-2. Add secure sign-up/sign-in and session handling.
-3. Add server-side subscription activation and expiry checks.
-4. Build the admin dashboard and manual signal publishing workflow.
-5. Implement and test the XAUUSD analysis engine against historical data before publishing automated signals.
-6. Connect Telegram through a server-side bot service.
-7. Add payment integration, monitoring, and production deployment.
+## Current functional MVP
+
+- Supabase Auth and database connection are configured.
+- Owner account is assigned the admin role in the database.
+- Admin dashboard supports manual signal publishing and manual subscription activation.
+- Password recovery requests a reset email from the login screen.
+
+## Remaining work
+
+1. Connect a reliable XAUUSD candle feed and normalize broker timestamps/prices.
+2. Build a backtesting harness and test the engine across different market regimes, spreads, and slippage.
+3. Review and refine breakout/reversal/stop/target rules; add Elliott context only after a testable specification is agreed.
+4. Add server-side scheduled analysis and store candidate signals for admin review.
+5. Connect Telegram delivery through a server-side bot service.
+6. Add payment integration, subscription expiry automation, SMTP/redirect configuration, leaked-password protection, monitoring, and production security review.
 
 ## Security
 
 - Never commit Supabase service-role keys, Telegram bot tokens, payment secrets, or passwords.
-- Public browser code may use only the Supabase anon/publishable key with RLS enabled.
-- Subscription status and Telegram verification must be changed by trusted server-side code, not by the browser.
-- Do not publish simulated prices or sample signals as real market data.
+- Public browser code may use only the Supabase publishable/anon key with correctly configured RLS.
+- Subscription status, Telegram verification, and automated signal publishing must be changed by trusted server-side code, not directly by the browser.
 
 ## Branding
 
 Product: **QORVEX**  
 Repository: `skilnot909-pixel/QORVEA`  
 Project credit: **Kamal programmer**
-
-
-## Security hardening added
-- Row Level Security remains enabled on every application table.
-- Members can read only their own profile/subscription; paid members can read published signals only while their subscription is valid.
-- Admin-only database policies now cover member profiles, subscription records, signals, and Telegram-link visibility.
-- Admin status must be granted manually in the Supabase SQL Editor after the owner's first signup. It is not selectable during registration.
-- Do not put the Supabase service-role key, Telegram bot token, payment secrets, or database password in GitHub or browser code.
-
-## Required before real account activation
-GitHub Pages is static hosting. Real authentication requires a Supabase project URL and public anon/publishable key configured in the browser, plus the SQL schema applied to that project. The public key is designed for browser use only when RLS is correctly configured; the service-role key must remain server-side.
-
-
-## Current functional MVP (2026-12-31)
-- Supabase project connected; public publishable key is used in the browser, never the service-role key.
-- Owner account is bootstrapped as admin in the database.
-- Admin dashboard supports publishing manual XAUUSD signals and manually activating member subscriptions.
-- Password recovery now requests a reset email directly from the login screen after the user enters their email.
-- Email delivery to all users still requires custom SMTP in Supabase Auth; the built-in sender is restricted to organization team addresses and low hourly limits.
-- Before public launch: configure SMTP and Auth redirect allow-list, enable leaked-password protection, add verified Telegram delivery and a payment provider, and build/backtest the real signal engine.
